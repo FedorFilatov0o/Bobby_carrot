@@ -1,0 +1,150 @@
+using System.Collections.Generic;
+using Godot;
+
+public partial class Bobby : CharacterBody2D
+{
+	[Signal]
+	public delegate void CellReachedEventHandler(Vector2 position);
+
+    [Export(PropertyHint.Range, "1,300,1")]
+    public int Speed { get; set; } = 40;
+    private const int TileSize = 32;
+    private AnimatedSprite2D _animatedSprite;
+    private readonly List<Vector2> _pressedDirections = new();
+    private bool _isMoving;
+    private Vector2 _startPosition;
+    private Vector2 _targetPosition;
+    private float _moveProgress;
+    private double _totalMoveTime;
+    private int _frameCount;
+	private Timer _waitTimer;
+
+    public override void _Ready()
+    {
+        _animatedSprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
+		
+		_animatedSprite.Animation = "down";
+		_animatedSprite.Frame = 7;
+
+		_waitTimer = GetNode<Timer>("WaitTimer");
+		_waitTimer.Start();
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        while (delta > 0)
+        {
+            if (!_isMoving)
+            {
+                Vector2 direction = GetDirection();
+
+                if (direction == Vector2.Zero || TestMove(GlobalTransform, direction * TileSize))
+				{
+					if (_waitTimer.IsStopped() && _animatedSprite.Animation != "wait") _waitTimer.Start();
+                    return;
+				}
+
+                StartMovement(direction);
+            }
+
+            delta = UpdateMovement(delta);
+        }
+    }
+
+    public override void _Input(InputEvent inputEvent)
+    {
+        HandleDirection(inputEvent, "move_left", Vector2.Left);
+        HandleDirection(inputEvent, "move_right", Vector2.Right);
+        HandleDirection(inputEvent, "move_up", Vector2.Up);
+        HandleDirection(inputEvent, "move_down", Vector2.Down);
+    }
+
+    private void StartMovement(Vector2 direction)
+    {
+		_waitTimer.Stop();
+		_animatedSprite.Stop();
+		
+        _isMoving = true;
+        _moveProgress = 0;
+
+        _startPosition = Position;
+        _targetPosition = Position + direction * TileSize;
+
+        _totalMoveTime = (double)TileSize / Speed;
+
+        SetAnimation(direction);
+    }
+
+    private double UpdateMovement(double delta)
+    {
+        double remainingTime = (1 - _moveProgress) * _totalMoveTime;
+        double timeToUse = System.Math.Min(delta, remainingTime);
+
+        _moveProgress += (float)(timeToUse / _totalMoveTime);
+        _moveProgress = Mathf.Clamp(_moveProgress, 0, 1);
+
+        Position = _startPosition.Lerp(
+            _targetPosition,
+            _moveProgress
+        );
+
+        UpdateAnimationFrame();
+
+        if (delta >= remainingTime)
+        {
+            Position = _targetPosition;
+            _isMoving = false;
+
+			EmitSignal(SignalName.CellReached, GlobalPosition);
+        }
+
+        return delta - timeToUse;
+    }
+
+    private void SetAnimation(Vector2 direction)
+    {
+        if (direction == Vector2.Left) _animatedSprite.Animation = "left";
+        else if (direction == Vector2.Right) _animatedSprite.Animation = "right";
+        else if (direction == Vector2.Up) _animatedSprite.Animation = "up";
+        else if (direction == Vector2.Down) _animatedSprite.Animation = "down";
+		
+        _frameCount = _animatedSprite.SpriteFrames.GetFrameCount(_animatedSprite.Animation);
+
+        _animatedSprite.Frame = 0;
+    }
+
+    private void UpdateAnimationFrame()
+    {
+        int frame = (int)(_moveProgress * _frameCount);
+
+        _animatedSprite.Frame = Mathf.Min(frame, _frameCount - 1);
+    }
+
+    private void HandleDirection(
+        InputEvent inputEvent,
+        string action,
+        Vector2 direction)
+    {
+        if (inputEvent.IsActionPressed(action))
+        {
+            if (!_pressedDirections.Contains(direction))
+            {
+                _pressedDirections.Add(direction);
+            }
+        }
+        else if (inputEvent.IsActionReleased(action))
+        {
+            _pressedDirections.Remove(direction);
+        }
+    }
+
+    private Vector2 GetDirection()
+    {
+        return _pressedDirections.Count > 0 ? _pressedDirections[0] : Vector2.Zero;
+    }
+
+	private void OnWaitTimerTimeout()
+	{
+		_animatedSprite.Play("wait");
+	}
+}
