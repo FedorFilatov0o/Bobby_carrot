@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b7uo8nv2m3ihf"]
 
-[ext_resource type="Script" uid="uid://hoc88eep0n46" path="res://Bobby.cs" id="1_0xubk"]
+[ext_resource type="Script" uid="uid://hoc88eep0n46" path="res://entities/bobby/Bobby.cs" id="1_0xubk"]
 [ext_resource type="Texture2D" uid="uid://bs1dt7e5y62h1" path="res://assets/image/bobby_down.png" id="2_bdkr4"]
 [ext_resource type="Texture2D" uid="uid://ds5yo43ut3gua" path="res://assets/image/bobby_fade.png" id="3_3c8yw"]
 [ext_resource type="Texture2D" uid="uid://bgmotbw47uxgu" path="res://assets/image/bobby_left.png" id="4_s46vw"]

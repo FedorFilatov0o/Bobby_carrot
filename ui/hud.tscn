@@ -1,8 +1,9 @@
 [gd_scene format=3 uid="uid://ucwdnwejnuym"]
 
-[ext_resource type="Script" uid="uid://rcoamaqbflgg" path="res://HUD.cs" id="1_8sq4i"]
-[ext_resource type="FontFile" uid="uid://6cqpc6138ao6" path="res://assets/image/numbers.png" id="1_37p78"]
+[ext_resource type="Script" uid="uid://rcoamaqbflgg" path="res://ui/HUD.cs" id="1_8sq4i"]
+[ext_resource type="FontFile" uid="uid://bq86dr21xlv4y" path="res://assets/image/numbers.png" id="1_37p78"]
 [ext_resource type="Texture2D" uid="uid://c0hvl44biqtqg" path="res://assets/image/hud.png" id="2_64ctp"]
+[ext_resource type="Texture2D" uid="uid://bnq2ls30ihac3" path="res://assets/image/menu.png" id="4_640wx"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_64ctp"]
 atlas = ExtResource("2_64ctp")
@@ -40,3 +41,27 @@ size_flags_vertical = 4
 texture = SubResource("AtlasTexture_64ctp")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="MenuContainer" type="HBoxContainer" parent="." unique_id=888257328]
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 88.0
+offset_bottom = 22.0
+theme_override_constants/separation = 6
+
+[node name="MenuButton" type="TextureButton" parent="MenuContainer" unique_id=1683176337]
+texture_filter = 1
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+texture_normal = ExtResource("4_640wx")
+
+[node name="Time" type="Label" parent="MenuContainer" unique_id=61201747]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_37p78")
+theme_override_font_sizes/font_size = 18
+text = "00:00"
+vertical_alignment = 1
+
+[node name="LevelTimer" type="Timer" parent="." unique_id=1009413328]

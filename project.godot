@@ -11,8 +11,12 @@ config_version=5
 [application]
 
 config/name="Bobby Carrot"
-run/main_scene="uid://boa08jm12gvvp"
+run/main_scene="uid://byfliyetp6to"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
+
+[autoload]
+
+SaveManager="*uid://ccrlpq7rdbyn5"
 
 [display]
 

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c3j201urwl5vg"]
 
 [ext_resource type="Texture2D" uid="uid://ctqf5o0e5jh0t" path="res://assets/image/tile_finish.png" id="1_dfnxt"]
-[ext_resource type="Script" uid="uid://bkgpcqfvwl5ib" path="res://Finish.cs" id="2_bt3yw"]
+[ext_resource type="Script" uid="uid://bkgpcqfvwl5ib" path="res://entities/finish/Finish.cs" id="2_bt3yw"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_neo3v"]
 atlas = ExtResource("1_dfnxt")

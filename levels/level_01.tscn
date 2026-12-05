@@ -2,9 +2,9 @@
 
 [ext_resource type="TileSet" uid="uid://dkefpqw83j5j1" path="res://assets/world_tileset.tres" id="1_26ik6"]
 [ext_resource type="Script" uid="uid://bktiuh75bad1o" path="res://levels/Level.cs" id="1_emax3"]
-[ext_resource type="PackedScene" uid="uid://bskrb6re85owr" path="res://carrot.tscn" id="2_emax3"]
-[ext_resource type="PackedScene" uid="uid://b7uo8nv2m3ihf" path="res://bobby.tscn" id="2_vsh7h"]
-[ext_resource type="PackedScene" uid="uid://c3j201urwl5vg" path="res://finish.tscn" id="4_53p8g"]
+[ext_resource type="PackedScene" uid="uid://bskrb6re85owr" path="res://entities/carrot/carrot.tscn" id="2_emax3"]
+[ext_resource type="PackedScene" uid="uid://b7uo8nv2m3ihf" path="res://entities/bobby/bobby.tscn" id="2_vsh7h"]
+[ext_resource type="PackedScene" uid="uid://c3j201urwl5vg" path="res://entities/finish/finish.tscn" id="4_53p8g"]
 
 [node name="Level01" type="Node2D" unique_id=1806132221]
 script = ExtResource("1_emax3")
@@ -46,8 +46,6 @@ position = Vector2(272, 304)
 
 [node name="Finish" parent="Objects" unique_id=422448853 instance=ExtResource("4_53p8g")]
 position = Vector2(240, 176)
-frame = 0
-frame_progress = 0.0
 
 [node name="PlayerSpawn" type="Marker2D" parent="." unique_id=488751279]
 position = Vector2(240, 400)

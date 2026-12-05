@@ -5,6 +5,8 @@ public partial class Level : Node2D
 	[Signal]
 	public delegate void CarrotCountChangedEventHandler(int count);
     [Signal]
+    public delegate void FinishReachedEventHandler();
+    [Signal]
     public delegate void CompletedEventHandler();
 
 	public int RemainingCarrots { get; private set; }
@@ -17,7 +19,7 @@ public partial class Level : Node2D
 		_finish = GetNode<Finish>("Objects/Finish");
 		_bobby = GetNode<Bobby>("Bobby");
 
-        _finish.Reached += _bobby.Fade;
+        _finish.Reached += OnFinishReached;
         _bobby.Faded += OnBobbyFaded;
 
 		foreach (Node child in carrots.GetChildren())
@@ -40,6 +42,12 @@ public partial class Level : Node2D
 		{
 			_finish.Activate();
 		}
+    }
+
+	private void OnFinishReached()
+    {
+        EmitSignal(SignalName.FinishReached);
+        _bobby.Fade();
     }
 
 	private void OnBobbyFaded()

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bskrb6re85owr"]
 
 [ext_resource type="Texture2D" uid="uid://cdjhwvl68tsin" path="res://assets/image/tileset.png" id="1_1sbab"]
-[ext_resource type="Script" uid="uid://bjjoua8pe4gfp" path="res://Carrot.cs" id="1_l7vel"]
+[ext_resource type="Script" uid="uid://bjjoua8pe4gfp" path="res://entities/carrot/Carrot.cs" id="1_l7vel"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_l7vel"]
 atlas = ExtResource("1_1sbab")

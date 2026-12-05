@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://byfliyetp6to"]
+
+[ext_resource type="Script" uid="uid://dne2dsyo2ue4f" path="res://ui/MainMenu.cs" id="1_06t4h"]
+
+[node name="MainMenu" type="Control" unique_id=1747802743]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_06t4h")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1084956442]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1638901314]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MenuContainer" type="VBoxContainer" parent="CenterContainer" unique_id=1735139056]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ContinueButton" type="Button" parent="CenterContainer/MenuContainer" unique_id=1178793942]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Продолжить"
+
+[node name="NewGameButton" type="Button" parent="CenterContainer/MenuContainer" unique_id=784647577]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Новая игра"
+
+[node name="LevelsButton" type="Button" parent="CenterContainer/MenuContainer" unique_id=1167304664]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Уровни"
+
+[node name="ExitButton" type="Button" parent="CenterContainer/MenuContainer" unique_id=792925571]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Выходи из игры"
