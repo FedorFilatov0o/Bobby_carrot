@@ -67,4 +67,12 @@ public partial class SaveManager : Node
         HasActiveGame = false;
         Save();
     }
+
+    public void SelectLevel(int levelNumber)
+    {
+        HasActiveGame = true;
+        CurrentLevel = levelNumber;
+
+        Save();
+    }
 }

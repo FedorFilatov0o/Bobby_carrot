@@ -35,7 +35,7 @@ public partial class MainMenu : Control
 
     private void OnLevelsPressed()
     {
-        GD.Print("Уровни");
+        GetTree().ChangeSceneToFile("res://ui/level_selection.tscn");
     }
 
     private void OnExitPressed()
