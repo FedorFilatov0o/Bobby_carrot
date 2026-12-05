@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://boa08jm12gvvp"]
+
+[ext_resource type="Script" uid="uid://c74smfu7phagm" path="res://Game.cs" id="1_e2o6t"]
+[ext_resource type="PackedScene" uid="uid://ucwdnwejnuym" path="res://hud.tscn" id="2_feb5d"]
+
+[node name="Game" type="Node2D" unique_id=1096237553]
+script = ExtResource("1_e2o6t")
+
+[node name="LevelContainer" type="Node2D" parent="." unique_id=26056605]
+
+[node name="HUD" parent="." unique_id=1872292912 instance=ExtResource("2_feb5d")]

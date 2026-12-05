@@ -2,6 +2,8 @@ using Godot;
 
 public partial class Carrot : Sprite2D
 {
+	[Signal]
+	public delegate void CollectedEventHandler();
     [Export]
     public Texture2D CollectedTexture { get; set; }
 
@@ -20,6 +22,8 @@ public partial class Carrot : Sprite2D
         {
             _isCollected = true;
             Texture = CollectedTexture;
+
+            EmitSignal(SignalName.Collected);
         }
     }
 

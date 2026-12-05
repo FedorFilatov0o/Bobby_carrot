@@ -3,11 +3,14 @@ using Godot;
 
 public partial class Bobby : CharacterBody2D
 {
+    [Signal]
+    public delegate void CellReachedEventHandler(Vector2 position);
 	[Signal]
-	public delegate void CellReachedEventHandler(Vector2 position);
+	public delegate void FadedEventHandler();
 
     [Export(PropertyHint.Range, "1,300,1")]
-    public int Speed { get; set; } = 40;
+    public int Speed { get; set; } = 65;
+
     private const int TileSize = 32;
     private AnimatedSprite2D _animatedSprite;
     private readonly List<Vector2> _pressedDirections = new();
@@ -17,32 +20,39 @@ public partial class Bobby : CharacterBody2D
     private float _moveProgress;
     private double _totalMoveTime;
     private int _frameCount;
-	private Timer _waitTimer;
+    private float _totalFrameDuration;
+    private Timer _waitTimer;
+	private bool _isFading;
 
     public override void _Ready()
     {
         _animatedSprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
-		
-		_animatedSprite.Animation = "down";
-		_animatedSprite.Frame = 7;
 
-		_waitTimer = GetNode<Timer>("WaitTimer");
-		_waitTimer.Start();
+        _animatedSprite.Animation = "down";
+        _animatedSprite.Frame = 0;
+
+        _waitTimer = GetNode<Timer>("WaitTimer");
+        _waitTimer.Start();
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        while (delta > 0)
+        while (delta > 0 && !_isFading)
         {
             if (!_isMoving)
             {
                 Vector2 direction = GetDirection();
 
                 if (direction == Vector2.Zero || TestMove(GlobalTransform, direction * TileSize))
-				{
-					if (_waitTimer.IsStopped() && _animatedSprite.Animation != "wait") _waitTimer.Start();
+                {
+                    if (_waitTimer.IsStopped() && _animatedSprite.Animation != "wait")
+                    {
+                        _animatedSprite.Frame = 0;
+                        _waitTimer.Start();
+                    }
+
                     return;
-				}
+                }
 
                 StartMovement(direction);
             }
@@ -53,6 +63,8 @@ public partial class Bobby : CharacterBody2D
 
     public override void _Input(InputEvent inputEvent)
     {
+		if (_isFading) return;
+		
         HandleDirection(inputEvent, "move_left", Vector2.Left);
         HandleDirection(inputEvent, "move_right", Vector2.Right);
         HandleDirection(inputEvent, "move_up", Vector2.Up);
@@ -61,9 +73,9 @@ public partial class Bobby : CharacterBody2D
 
     private void StartMovement(Vector2 direction)
     {
-		_waitTimer.Stop();
-		_animatedSprite.Stop();
-		
+        _waitTimer.Stop();
+        _animatedSprite.Stop();
+
         _isMoving = true;
         _moveProgress = 0;
 
@@ -83,10 +95,7 @@ public partial class Bobby : CharacterBody2D
         _moveProgress += (float)(timeToUse / _totalMoveTime);
         _moveProgress = Mathf.Clamp(_moveProgress, 0, 1);
 
-        Position = _startPosition.Lerp(
-            _targetPosition,
-            _moveProgress
-        );
+        Position = _startPosition.Lerp(_targetPosition, _moveProgress);
 
         UpdateAnimationFrame();
 
@@ -95,7 +104,7 @@ public partial class Bobby : CharacterBody2D
             Position = _targetPosition;
             _isMoving = false;
 
-			EmitSignal(SignalName.CellReached, GlobalPosition);
+            EmitSignal(SignalName.CellReached, GlobalPosition);
         }
 
         return delta - timeToUse;
@@ -107,23 +116,39 @@ public partial class Bobby : CharacterBody2D
         else if (direction == Vector2.Right) _animatedSprite.Animation = "right";
         else if (direction == Vector2.Up) _animatedSprite.Animation = "up";
         else if (direction == Vector2.Down) _animatedSprite.Animation = "down";
-		
+
         _frameCount = _animatedSprite.SpriteFrames.GetFrameCount(_animatedSprite.Animation);
+
+        _totalFrameDuration = 0;
+
+        for (int i = 0; i < _frameCount; i++)
+        {
+            _totalFrameDuration += _animatedSprite.SpriteFrames.GetFrameDuration(_animatedSprite.Animation, i);
+        }
 
         _animatedSprite.Frame = 0;
     }
 
     private void UpdateAnimationFrame()
     {
-        int frame = (int)(_moveProgress * _frameCount);
+        float animationProgress = _moveProgress * _totalFrameDuration;
+        float accumulatedDuration = 0;
 
-        _animatedSprite.Frame = Mathf.Min(frame, _frameCount - 1);
+        for (int i = 0; i < _frameCount; i++)
+        {
+            accumulatedDuration += _animatedSprite.SpriteFrames.GetFrameDuration(_animatedSprite.Animation, i);
+
+            if (animationProgress < accumulatedDuration)
+            {
+                _animatedSprite.Frame = i;
+                return;
+            }
+        }
+
+        _animatedSprite.Frame = _frameCount - 1;
     }
 
-    private void HandleDirection(
-        InputEvent inputEvent,
-        string action,
-        Vector2 direction)
+    private void HandleDirection(InputEvent inputEvent, string action, Vector2 direction)
     {
         if (inputEvent.IsActionPressed(action))
         {
@@ -143,8 +168,20 @@ public partial class Bobby : CharacterBody2D
         return _pressedDirections.Count > 0 ? _pressedDirections[0] : Vector2.Zero;
     }
 
-	private void OnWaitTimerTimeout()
+    private void OnWaitTimerTimeout()
+    {
+        _animatedSprite.Play("wait");
+    }
+
+	public async void Fade()
 	{
-		_animatedSprite.Play("wait");
+		_isFading = true;
+		_waitTimer.Stop();
+		_animatedSprite.Play("fade");
+
+		await ToSignal(_animatedSprite, AnimatedSprite2D.SignalName.AnimationFinished);
+
+		Hide();
+		EmitSignal(SignalName.Faded);
 	}
 }
