@@ -2,11 +2,44 @@
 
 [ext_resource type="Script" uid="uid://hoc88eep0n46" path="res://entities/bobby/Bobby.cs" id="1_0xubk"]
 [ext_resource type="Texture2D" uid="uid://bs1dt7e5y62h1" path="res://assets/image/bobby_down.png" id="2_bdkr4"]
+[ext_resource type="Texture2D" uid="uid://c407x738nfmng" path="res://assets/image/bobby_death.png" id="2_mt10q"]
 [ext_resource type="Texture2D" uid="uid://ds5yo43ut3gua" path="res://assets/image/bobby_fade.png" id="3_3c8yw"]
 [ext_resource type="Texture2D" uid="uid://bgmotbw47uxgu" path="res://assets/image/bobby_left.png" id="4_s46vw"]
 [ext_resource type="Texture2D" uid="uid://h5akp0cf1ouo" path="res://assets/image/bobby_right.png" id="5_kl7f3"]
 [ext_resource type="Texture2D" uid="uid://bop162nwo85n7" path="res://assets/image/bobby_up.png" id="6_ypjtb"]
 [ext_resource type="Texture2D" uid="uid://ctg8gb8onfgar" path="res://assets/image/bobby_idle.png" id="7_40k0x"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oet5d"]
+atlas = ExtResource("2_mt10q")
+region = Rect2(0, 0, 44, 54)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s5a2r"]
+atlas = ExtResource("2_mt10q")
+region = Rect2(44, 0, 44, 54)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hgqcr"]
+atlas = ExtResource("2_mt10q")
+region = Rect2(88, 0, 44, 54)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rrmir"]
+atlas = ExtResource("2_mt10q")
+region = Rect2(132, 0, 44, 54)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eopn5"]
+atlas = ExtResource("2_mt10q")
+region = Rect2(176, 0, 44, 54)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_25nxk"]
+atlas = ExtResource("2_mt10q")
+region = Rect2(220, 0, 44, 54)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7udgc"]
+atlas = ExtResource("2_mt10q")
+region = Rect2(264, 0, 44, 54)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_irnow"]
+atlas = ExtResource("2_mt10q")
+region = Rect2(308, 0, 44, 54)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ji7r4"]
 atlas = ExtResource("2_bdkr4")
@@ -186,8 +219,32 @@ region = Rect2(72, 0, 36, 50)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_bk41j"]
 animations = [{
-"frames": [],
-"loop": 1,
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oet5d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s5a2r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hgqcr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rrmir")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eopn5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_25nxk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7udgc")
+}, {
+"duration": 0.2,
+"texture": SubResource("AtlasTexture_irnow")
+}],
+"loop": 0,
 "name": &"death",
 "speed": 10.0
 }, {
@@ -369,9 +426,7 @@ metadata/_edit_group_ = true
 texture_filter = 1
 position = Vector2(0, -16)
 sprite_frames = SubResource("SpriteFrames_bk41j")
-animation = &"fade"
-frame = 8
-frame_progress = 1.0
+animation = &"death"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=838474559]
 visible = false

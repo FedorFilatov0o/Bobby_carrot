@@ -12,6 +12,9 @@ public partial class Game : Node2D
         _levelContainer = GetNode<Node2D>("LevelContainer");
         _hud = GetNode<HUD>("HUD");
 
+        _hud.MenuPressed += ReturnToMainMenu;
+        _hud.RestartPressed += RestartLevel;
+
         LoadLevel(SaveManager.Instance.CurrentLevel);
     }
 
@@ -23,8 +26,10 @@ public partial class Game : Node2D
         if (_level != null)
         {
             _level.CarrotCountChanged -= _hud.SetCarrotCount;
-            _level.FinishReached -= _hud.StopTimer;
+            _level.FinishReached -= StopLevel;
             _level.Completed -= OnLevelCompleted;
+            _level.DeathStarted -= StopLevel;
+            _level.Failed -= OnLevelFailed;
 
             _levelContainer.RemoveChild(_level);
             _level.QueueFree();
@@ -36,11 +41,20 @@ public partial class Game : Node2D
         _levelContainer.AddChild(_level);
 
         _level.CarrotCountChanged += _hud.SetCarrotCount;
-        _level.FinishReached += _hud.StopTimer;
+        _level.FinishReached += StopLevel;
         _level.Completed += OnLevelCompleted;
+        _level.DeathStarted += StopLevel;
+        _level.Failed += OnLevelFailed;
 
         _hud.SetCarrotCount(_level.RemainingCarrots);
+        _hud.SetButtonsDisabled(false);
         _hud.StartTimer();
+    }
+
+    private void StopLevel()
+    {
+        _hud.StopTimer();
+        _hud.SetButtonsDisabled(true);
     }
 
     private void OnLevelCompleted()
@@ -56,17 +70,42 @@ public partial class Game : Node2D
         else
         {
             SaveManager.Instance.CompleteGame();
-            GetTree().ChangeSceneToFile("res://ui/main_menu.tscn");
+            ReturnToMainMenu();
         }
+    }
+
+    private async void OnLevelFailed()
+    {
+        await ToSignal(GetTree().CreateTimer(3.0), SceneTreeTimer.SignalName.Timeout);
+
+        RestartLevel();
+    }
+
+    private void RestartLevel()
+    {
+        CallDeferred(MethodName.LoadLevel, _currentLevel);
+    }
+
+    private void ReturnToMainMenu()
+    {
+        GetTree().ChangeSceneToFile("res://ui/main_menu.tscn");
     }
 
     public override void _ExitTree()
     {
+        if (GodotObject.IsInstanceValid(_hud))
+        {
+            _hud.MenuPressed -= ReturnToMainMenu;
+            _hud.RestartPressed -= RestartLevel;
+        }
+
         if (GodotObject.IsInstanceValid(_level) && GodotObject.IsInstanceValid(_hud))
         {
             _level.CarrotCountChanged -= _hud.SetCarrotCount;
-            _level.FinishReached -= _hud.StopTimer;
+            _level.FinishReached -= StopLevel;
             _level.Completed -= OnLevelCompleted;
+            _level.DeathStarted -= StopLevel;
+            _level.Failed -= OnLevelFailed;
         }
     }
 }

@@ -5,16 +5,24 @@ public partial class Bobby : CharacterBody2D
 {
     [Signal]
     public delegate void CellReachedEventHandler(Vector2 position);
-	[Signal]
-	public delegate void FadedEventHandler();
+    [Signal]
+    public delegate void FadedEventHandler();
+    [Signal]
+    public delegate void DyingEventHandler();
+    [Signal]
+    public delegate void DiedEventHandler();
 
     [Export(PropertyHint.Range, "1,300,1")]
     public int Speed { get; set; } = 65;
 
     private const int TileSize = 32;
+
     private AnimatedSprite2D _animatedSprite;
     private readonly List<Vector2> _pressedDirections = new();
-    private bool _isMoving;
+    private Level _level;
+    private bool _isMoving = false;
+    private bool _isFading = false;
+    private bool _isDying = false;
     private Vector2 _startPosition;
     private Vector2 _targetPosition;
     private float _moveProgress;
@@ -22,10 +30,10 @@ public partial class Bobby : CharacterBody2D
     private int _frameCount;
     private float _totalFrameDuration;
     private Timer _waitTimer;
-	private bool _isFading;
 
     public override void _Ready()
     {
+        _level = GetParent<Level>();
         _animatedSprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
 
         _animatedSprite.Animation = "down";
@@ -37,7 +45,7 @@ public partial class Bobby : CharacterBody2D
 
     public override void _PhysicsProcess(double delta)
     {
-        while (delta > 0 && !_isFading)
+        while (delta > 0 && !_isFading && (!_isDying || _isMoving))
         {
             if (!_isMoving)
             {
@@ -63,8 +71,8 @@ public partial class Bobby : CharacterBody2D
 
     public override void _Input(InputEvent inputEvent)
     {
-		if (_isFading) return;
-		
+        if (_isFading || _isDying) return;
+
         HandleDirection(inputEvent, "move_left", Vector2.Left);
         HandleDirection(inputEvent, "move_right", Vector2.Right);
         HandleDirection(inputEvent, "move_up", Vector2.Up);
@@ -84,7 +92,11 @@ public partial class Bobby : CharacterBody2D
 
         _totalMoveTime = (double)TileSize / Speed;
 
+        _isDying = _level.IsCellFatal(GlobalPosition + direction * TileSize);
+
         SetAnimation(direction);
+
+        if (_isDying) EmitSignal(SignalName.Dying);
     }
 
     private double UpdateMovement(double delta)
@@ -105,6 +117,8 @@ public partial class Bobby : CharacterBody2D
             _isMoving = false;
 
             EmitSignal(SignalName.CellReached, GlobalPosition);
+
+            if (_isDying) EmitSignal(SignalName.Died);
         }
 
         return delta - timeToUse;
@@ -112,7 +126,8 @@ public partial class Bobby : CharacterBody2D
 
     private void SetAnimation(Vector2 direction)
     {
-        if (direction == Vector2.Left) _animatedSprite.Animation = "left";
+        if (_isDying) _animatedSprite.Animation = "death";
+        else if (direction == Vector2.Left) _animatedSprite.Animation = "left";
         else if (direction == Vector2.Right) _animatedSprite.Animation = "right";
         else if (direction == Vector2.Up) _animatedSprite.Animation = "up";
         else if (direction == Vector2.Down) _animatedSprite.Animation = "down";
@@ -173,15 +188,17 @@ public partial class Bobby : CharacterBody2D
         _animatedSprite.Play("wait");
     }
 
-	public async void Fade()
-	{
-		_isFading = true;
-		_waitTimer.Stop();
-		_animatedSprite.Play("fade");
+    public async void Fade()
+    {
+        if (_isDying) return;
 
-		await ToSignal(_animatedSprite, AnimatedSprite2D.SignalName.AnimationFinished);
+        _isFading = true;
+        _waitTimer.Stop();
+        _animatedSprite.Play("fade");
 
-		Hide();
-		EmitSignal(SignalName.Faded);
-	}
+        await ToSignal(_animatedSprite, AnimatedSprite2D.SignalName.AnimationFinished);
+
+        Hide();
+        EmitSignal(SignalName.Faded);
+    }
 }

@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://cn7ne8e6c5qjf"]
+
+[ext_resource type="Texture2D" uid="uid://cdjhwvl68tsin" path="res://assets/image/tileset.png" id="1_nohny"]
+[ext_resource type="Script" uid="uid://cs7f5dca1x5um" path="res://entities/spikes/Spikes.cs" id="2_k732o"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0kca4"]
+atlas = ExtResource("1_nohny")
+region = Rect2(192, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bk41j"]
+atlas = ExtResource("1_nohny")
+region = Rect2(224, 96, 32, 32)
+
+[node name="Spikes" type="Sprite2D" unique_id=1548570847]
+texture_filter = 1
+texture = SubResource("AtlasTexture_0kca4")
+script = ExtResource("2_k732o")
+ActiveTexture = SubResource("AtlasTexture_bk41j")

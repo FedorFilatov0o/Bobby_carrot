@@ -4,6 +4,7 @@
 [ext_resource type="FontFile" uid="uid://bq86dr21xlv4y" path="res://assets/image/numbers.png" id="1_37p78"]
 [ext_resource type="Texture2D" uid="uid://c0hvl44biqtqg" path="res://assets/image/hud.png" id="2_64ctp"]
 [ext_resource type="Texture2D" uid="uid://bnq2ls30ihac3" path="res://assets/image/menu.png" id="4_640wx"]
+[ext_resource type="Texture2D" uid="uid://d10nrqxv3mry0" path="res://assets/image/restart.png" id="5_en2x2"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_64ctp"]
 atlas = ExtResource("2_64ctp")
@@ -56,6 +57,12 @@ layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
 texture_normal = ExtResource("4_640wx")
+
+[node name="RestartButton" type="TextureButton" parent="MenuContainer" unique_id=99103697]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+focus_mode = 0
+texture_normal = ExtResource("5_en2x2")
 
 [node name="Time" type="Label" parent="MenuContainer" unique_id=61201747]
 layout_mode = 2

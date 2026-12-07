@@ -1,20 +1,16 @@
 using Godot;
 
-public partial class Finish : AnimatedSprite2D
+public partial class Finish : AnimatedSprite2D, ICellObject
 {
     [Signal]
     public delegate void ReachedEventHandler();
 
     private bool _isActive;
-	private Bobby _bobby;
 
     public override void _Ready()
     {
-		Animation = "active";
-		Frame = 0;
-		
-		_bobby = (Bobby) GetTree().GetFirstNodeInGroup("player");
-		_bobby.CellReached += OnCellReached;
+        Animation = "active";
+        Frame = 0;
     }
 
     public void Activate()
@@ -23,20 +19,12 @@ public partial class Finish : AnimatedSprite2D
         Play("active");
     }
 
-	private void OnCellReached(Vector2 position)
+    public void OnEnter()
     {
-        if (_isActive && GlobalPosition.IsEqualApprox(position))
-        {
-            _isActive = false;
-            EmitSignal(SignalName.Reached);
-        }
-    }
+        if (!_isActive) return;
 
-    public override void _ExitTree()
-    {
-        if (GodotObject.IsInstanceValid(_bobby))
-        {
-            _bobby.CellReached -= OnCellReached;
-        }
+        _isActive = false;
+
+        EmitSignal(SignalName.Reached);
     }
 }
