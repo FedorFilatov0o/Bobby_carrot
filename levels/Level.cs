@@ -14,6 +14,7 @@ public partial class Level : Node2D
     public delegate void FailedEventHandler();
 
     public int RemainingCarrots { get; private set; }
+    public Vector2 ForcedDirection { get; private set; } = Vector2.Zero;
 
     private Finish _finish;
     private Bobby _bobby;
@@ -25,6 +26,8 @@ public partial class Level : Node2D
         TileMapLayer tileMap = GetNode<TileMapLayer>("Map");
         Node2D carrots = GetNode<Node2D>("Objects/Carrots");
         Node2D spikes = GetNodeOrNull<Node2D>("Objects/Spikes");
+        Node2D conveyors = GetNodeOrNull<Node2D>("Objects/Conveyors");
+        Node2D rotatingPlatforms = GetNodeOrNull<Node2D>("Objects/RotatingPlatforms");
 
         _finish = GetNode<Finish>("Objects/Finish");
         _bobby = GetNode<Bobby>("Bobby");
@@ -56,6 +59,22 @@ public partial class Level : Node2D
             }
         }
 
+        if (conveyors != null)
+        {
+            foreach (Node child in conveyors.GetChildren())
+            {
+                if (child is Conveyor conveyor) _grid.RegisterObject(conveyor);
+            }
+        }
+
+        if (rotatingPlatforms != null)
+        {
+            foreach (Node child in rotatingPlatforms.GetChildren())
+            {
+                if (child is RotatingPlatform platform) _grid.RegisterObject(platform);
+            }
+        }
+
         _grid.RegisterObject(_finish);
     }
 
@@ -71,7 +90,12 @@ public partial class Level : Node2D
         Vector2I currentCell = _grid.GetCell(position);
 
         _grid.GetObject(_previousCell)?.OnExit();
-        _grid.GetObject(currentCell)?.OnEnter();
+
+        ICellObject entity = _grid.GetObject(currentCell);
+
+        entity?.OnEnter();
+
+        ForcedDirection = entity?.ForcedDirection ?? Vector2.Zero;
 
         _previousCell = currentCell;
     }

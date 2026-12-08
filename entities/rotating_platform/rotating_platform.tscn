@@ -1,0 +1,94 @@
+[gd_scene format=3 uid="uid://bqdktmjubyi5x"]
+
+[ext_resource type="Script" uid="uid://538p1pjiu804" path="res://entities/rotating_platform/RotatingPlatform.cs" id="1_r48ue"]
+[ext_resource type="Texture2D" uid="uid://cdjhwvl68tsin" path="res://assets/image/tileset.png" id="1_yvofe"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hhxde"]
+atlas = ExtResource("1_yvofe")
+region = Rect2(0, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ouu2b"]
+atlas = ExtResource("1_yvofe")
+region = Rect2(32, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8t3n0"]
+atlas = ExtResource("1_yvofe")
+region = Rect2(64, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ion3b"]
+atlas = ExtResource("1_yvofe")
+region = Rect2(96, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hwoe4"]
+atlas = ExtResource("1_yvofe")
+region = Rect2(128, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bscmy"]
+atlas = ExtResource("1_yvofe")
+region = Rect2(160, 96, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_yvofe"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hhxde")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ouu2b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8t3n0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ion3b")
+}],
+"loop": 1,
+"name": &"corner",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hwoe4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bscmy")
+}],
+"loop": 1,
+"name": &"straight",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bk41j"]
+size = Vector2(32, 2)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_u5pj2"]
+size = Vector2(2, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bakf0"]
+size = Vector2(32, 2)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kwhv6"]
+size = Vector2(2, 32)
+
+[node name="RotatingPlatform" type="AnimatedSprite2D" unique_id=1632319072]
+sprite_frames = SubResource("SpriteFrames_yvofe")
+animation = &"corner"
+script = ExtResource("1_r48ue")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=35248806]
+
+[node name="TopCollision" type="CollisionShape2D" parent="StaticBody2D" unique_id=977713342]
+position = Vector2(0, -15)
+shape = SubResource("RectangleShape2D_bk41j")
+
+[node name="RightCollision" type="CollisionShape2D" parent="StaticBody2D" unique_id=1571781255]
+position = Vector2(15, 0)
+shape = SubResource("RectangleShape2D_u5pj2")
+
+[node name="BottomCollision" type="CollisionShape2D" parent="StaticBody2D" unique_id=399855435]
+position = Vector2(0, 15)
+shape = SubResource("RectangleShape2D_bakf0")
+
+[node name="LeftCollision" type="CollisionShape2D" parent="StaticBody2D" unique_id=1009471460]
+position = Vector2(-15, 0)
+shape = SubResource("RectangleShape2D_kwhv6")

@@ -412,7 +412,7 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bk41j"]
-size = Vector2(30, 30)
+size = Vector2(26, 26)
 
 [node name="Bobby" type="CharacterBody2D" unique_id=552414541 groups=["player"]]
 position = Vector2(253, 244)

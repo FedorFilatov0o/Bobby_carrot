@@ -53,7 +53,7 @@ public partial class Bobby : CharacterBody2D
 
                 if (direction == Vector2.Zero || TestMove(GlobalTransform, direction * TileSize))
                 {
-                    if (_waitTimer.IsStopped() && _animatedSprite.Animation != "wait")
+                    if (_level.ForcedDirection == Vector2.Zero && _waitTimer.IsStopped() && _animatedSprite.Animation != "wait")
                     {
                         _animatedSprite.Frame = 0;
                         _waitTimer.Start();
@@ -94,7 +94,7 @@ public partial class Bobby : CharacterBody2D
 
         _isDying = _level.IsCellFatal(GlobalPosition + direction * TileSize);
 
-        SetAnimation(direction);
+        if (_isDying || _level.ForcedDirection == Vector2.Zero) SetAnimation(direction);
 
         if (_isDying) EmitSignal(SignalName.Dying);
     }
@@ -109,7 +109,9 @@ public partial class Bobby : CharacterBody2D
 
         Position = _startPosition.Lerp(_targetPosition, _moveProgress);
 
-        UpdateAnimationFrame();
+        bool isForcedMovement = _level.ForcedDirection != Vector2.Zero;
+
+        if (_isDying || !isForcedMovement) UpdateAnimationFrame();
 
         if (delta >= remainingTime)
         {
@@ -119,6 +121,7 @@ public partial class Bobby : CharacterBody2D
             EmitSignal(SignalName.CellReached, GlobalPosition);
 
             if (_isDying) EmitSignal(SignalName.Died);
+            else if (!isForcedMovement && _level.ForcedDirection != Vector2.Zero) _animatedSprite.Frame = 0;
         }
 
         return delta - timeToUse;
@@ -180,6 +183,8 @@ public partial class Bobby : CharacterBody2D
 
     private Vector2 GetDirection()
     {
+        if (_level.ForcedDirection != Vector2.Zero) return _level.ForcedDirection;
+
         return _pressedDirections.Count > 0 ? _pressedDirections[0] : Vector2.Zero;
     }
 
